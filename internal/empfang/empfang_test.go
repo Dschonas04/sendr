@@ -126,6 +126,14 @@ func TestFalscheSummeWirdAbgelehnt(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(ordner, "falsch.bin")); !os.IsNotExist(err) {
 		t.Fatal("beschädigte Datei darf nicht im Zielordner landen")
 	}
+	// Der nächste Versuch beginnt vorn, sonst bliebe die falsche Summe für immer.
+	nochmal, err := x.Anmelden(Anmeldung{Name: "falsch.bin", Groesse: int64(len(daten)), Sha256: summe([]byte("etwas anderes"))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if nochmal.Id != antwort.Id || nochmal.Versatz != 0 {
+		t.Fatalf("erwartet Neubeginn bei 0 für %s, bekommen %s ab %d", antwort.Id, nochmal.Id, nochmal.Versatz)
+	}
 }
 
 func TestOhneFreigabeKeinSchreiben(t *testing.T) {

@@ -6,6 +6,15 @@ All notable changes to Sendr. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-28
+
+### Fixed
+- Several files sent at once arrived as one: queue entries took their id from the
+  clock, cut down to a resolution of about 100 seconds, so they overwrote each other
+  and only the last file went out. Ids are random now.
+- A partial file with a wrong checksum was resumed from its end again and again and
+  never finished. The receiver now starts such a file over from the beginning.
+
 ### Changed
 - Renamed from Quicksend to Sendr: binary, app bundle, mDNS service type
   (`_sendr._tcp`) and the `X-Sendr-Code` header. Older Quicksend versions no
@@ -52,7 +61,8 @@ All notable changes to Sendr. The format follows
   are moved into place.
 - Single binaries for Windows, macOS (`.dmg`) and Linux.
 
-[Unreleased]: https://github.com/Dschonas04/sendr/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/Dschonas04/sendr/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Dschonas04/sendr/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Dschonas04/sendr/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Dschonas04/sendr/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Dschonas04/sendr/releases/tag/v1.0.0

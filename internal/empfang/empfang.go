@@ -282,7 +282,12 @@ func (x *Empfang) Abschluss(id string) (tagebuch.Eintrag, error) {
 		return e, err
 	}
 	if summe != e.Sha256 {
-		x.merken(id, e.Uebertragen, tagebuch.Laeuft, "Prüfsumme passt nicht, bitte erneut senden")
+		// Welcher Teil kaputt ist, verrät die Summe nicht. Ab dem Ende weiterzumachen
+		// hiesse, ewig dieselbe falsche Datei abzuschliessen; also von vorn.
+		if err := os.Truncate(x.teilPfad(id), 0); err != nil {
+			return e, err
+		}
+		x.merken(id, 0, tagebuch.Laeuft, "Prüfsumme passt nicht, wird neu übertragen")
 		return e, fmt.Errorf("Prüfsumme passt nicht: %s statt %s", summe, e.Sha256)
 	}
 	ziel, err := freierName(filepath.Join(x.zielordner, e.Name))

@@ -7,6 +7,7 @@ package versand
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
@@ -89,7 +90,7 @@ func (v *Versand) Einreihen(z Ziel, quelle io.Reader, name string) (tagebuch.Ein
 	if z.Adresse == "" {
 		return tagebuch.Eintrag{}, errors.New("Ziel ohne Adresse")
 	}
-	id := hex.EncodeToString([]byte(fmt.Sprintf("%d", time.Now().UnixNano())))[:16]
+	id := neueId()
 	zwischen := filepath.Join(v.ordner, id+".daten")
 	datei, err := os.OpenFile(zwischen, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
@@ -413,4 +414,14 @@ func kurz(rohdaten []byte) string {
 		return string(rohdaten[:200])
 	}
 	return string(rohdaten)
+}
+
+// neueId gibt jedem Eintrag eine zufällige Kennung. Früher stammte sie aus der
+// Uhrzeit, gekürzt auf die ersten acht Ziffern der Nanosekunden: alles, was
+// innerhalb von rund 100 Sekunden eingereiht wurde, bekam dieselbe Kennung und
+// überschrieb sich gegenseitig, von mehreren Dateien kam nur die letzte an.
+func neueId() string {
+	b := make([]byte, 8)
+	_, _ = rand.Read(b)
+	return hex.EncodeToString(b)
 }
