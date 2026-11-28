@@ -14,6 +14,8 @@ it stopped instead of starting over.
 Available as a single file per system: `Sendr.exe` for Windows, `Sendr.dmg` for macOS,
 a plain binary for Linux. Nothing to install, nothing to configure.
 
+![The Sendr page on Windows: drop files, pick the other computer, and see what came in and what went out](docs/images/sendr.png)
+
 ## Getting started
 
 1. Download the file for your system from the [latest release](../../releases/latest) and
