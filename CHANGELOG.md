@@ -6,6 +6,11 @@ All notable changes to Sendr. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-29
+
+### Changed
+- Same look as Nexora: off-white and dark tones, thin grey lines, blue as the accent instead of green.
+
 ## [1.2.0] - 2026-11-28
 
 ### Fixed
@@ -61,7 +66,8 @@ All notable changes to Sendr. The format follows
   are moved into place.
 - Single binaries for Windows, macOS (`.dmg`) and Linux.
 
-[Unreleased]: https://github.com/Dschonas04/sendr/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Dschonas04/sendr/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/Dschonas04/sendr/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Dschonas04/sendr/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Dschonas04/sendr/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Dschonas04/sendr/compare/v1.0.0...v1.1.0
