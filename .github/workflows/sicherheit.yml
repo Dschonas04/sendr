@@ -54,7 +54,7 @@ jobs:
           persist-credentials: false
       # Needs the dependency graph on the repository. If it is off, this should
       # not block a pull request.
-      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v4
         continue-on-error: true
         with:
           fail-on-severity: moderate
