@@ -1,11 +1,11 @@
 module github.com/Dschonas04/sendr
 
-go 1.26.0
+go 1.27.5
 
 require github.com/libp2p/zeroconf/v2 v2.2.0
 
 require (
-	github.com/miekg/dns v1.1.73 // indirect
-	golang.org/x/net v0.59.0 // indirect
-	golang.org/x/sys v0.48.0 // indirect
+	github.com/miekg/dns v1.1.74 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 )
