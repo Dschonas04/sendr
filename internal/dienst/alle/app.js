@@ -3,6 +3,7 @@
 const el = (id) => document.getElementById(id);
 let dateien = [];
 let bekannt = {};
+let ordnerWartet = false; // gespeicherter Zielordner gilt erst nach dem Neustart
 
 function groesse(n) {
   const einheiten = ["B", "KB", "MB", "GB", "TB"];
@@ -77,7 +78,8 @@ function melden(wo, text, schlimm) {
 async function laden() {
   const z = await hole("/api/zustand");
   bekannt = z.bekannt || {};
-  el("eigen").textContent = `${z.eigen.name} · Port ${z.eigen.port} · Empfang in ${z.eigen.zielordner} · Fassung ${z.eigen.version}`;
+  ordnerWartet = z.eigen.zielordner !== z.eigen.empfang_in;
+  el("eigen").textContent = `${z.eigen.name} · Port ${z.eigen.port} · Empfang in ${z.eigen.empfang_in} · Fassung ${z.eigen.version}`;
   el("code").textContent = z.eigen.code;
   if (document.activeElement !== el("name")) el("name").value = z.eigen.name;
   if (document.activeElement !== el("zielordner")) el("zielordner").value = z.eigen.zielordner;
@@ -167,8 +169,8 @@ el("speichern").onclick = async () => {
       method: "POST",
       body: JSON.stringify({ name: el("name").value, zielordner: el("zielordner").value, auto: el("auto").checked }),
     });
-    melden("einstHinweis", "gespeichert");
     await laden();
+    melden("einstHinweis", ordnerWartet ? "gespeichert, der neue Ordner gilt nach dem Neustart von Sendr" : "gespeichert");
   } catch (f) {
     melden("einstHinweis", f.message, true);
   }

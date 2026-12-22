@@ -117,6 +117,7 @@ func (d *Dienst) UiMux() *http.ServeMux {
 				"code":       d.Einst.Freigabecode,
 				"port":       d.Einst.Port,
 				"zielordner": d.Einst.Zielordner,
+				"empfang_in": d.Empfang.Zielordner(),
 				"auto":       d.Einst.AutoAnnehmen,
 				"version":    Version,
 			},

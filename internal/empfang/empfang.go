@@ -69,6 +69,9 @@ func Neu(zielordner string, autoAnnehmen bool) (*Empfang, error) {
 	return e, e.aufraeumen()
 }
 
+// Zielordner is where finished files land. It is fixed at start.
+func (x *Empfang) Zielordner() string { return x.zielordner }
+
 // AutoAnnehmen switches automatic acceptance on or off at runtime.
 func (x *Empfang) AutoAnnehmen(an bool) {
 	x.sperre.Lock()

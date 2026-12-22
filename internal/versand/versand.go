@@ -31,6 +31,9 @@ import (
 // again by hand, and nothing is lost in the meantime.
 const MaxVersuche = 40
 
+// anmeldeFrist is how long the receiver may take to answer the first call.
+const anmeldeFrist = 30 * time.Second
+
 // Ziel is the device a file goes to.
 type Ziel struct {
 	Id      string `json:"id"`
@@ -92,22 +95,9 @@ func (v *Versand) Einreihen(z Ziel, quelle io.Reader, name string) (tagebuch.Ein
 	}
 	id := neueId()
 	zwischen := filepath.Join(v.ordner, id+".daten")
-	datei, err := os.OpenFile(zwischen, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	groesse, summe, err := ablegen(zwischen, quelle)
 	if err != nil {
-		return tagebuch.Eintrag{}, err
-	}
-	huelle := sha256.New()
-	groesse, err := io.Copy(io.MultiWriter(datei, huelle), quelle)
-	if err != nil {
-		datei.Close()
-		os.Remove(zwischen)
-		return tagebuch.Eintrag{}, err
-	}
-	if err := datei.Sync(); err != nil {
-		datei.Close()
-		return tagebuch.Eintrag{}, err
-	}
-	if err := datei.Close(); err != nil {
+		_ = os.Remove(zwischen)
 		return tagebuch.Eintrag{}, err
 	}
 
@@ -115,7 +105,7 @@ func (v *Versand) Einreihen(z Ziel, quelle io.Reader, name string) (tagebuch.Ein
 		Id:         id,
 		Name:       filepath.Base(name),
 		Groesse:    groesse,
-		Sha256:     hex.EncodeToString(huelle.Sum(nil)),
+		Sha256:     summe,
 		Gegenseite: z.Name,
 		Begonnen:   time.Now(),
 		Zustand:    tagebuch.Wartet,
@@ -135,6 +125,20 @@ func (v *Versand) Einreihen(z Ziel, quelle io.Reader, name string) (tagebuch.Ein
 	v.sperre.Unlock()
 	v.anstossen()
 	return e, nil
+}
+
+// ablegen writes the data to pfad, flushed to disk, and returns its size and hash.
+func ablegen(pfad string, quelle io.Reader) (int64, string, error) {
+	datei, err := os.OpenFile(pfad, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		return 0, "", err
+	}
+	huelle := sha256.New()
+	groesse, err := io.Copy(io.MultiWriter(datei, huelle), quelle)
+	if err == nil {
+		err = datei.Sync()
+	}
+	return groesse, hex.EncodeToString(huelle.Sum(nil)), errors.Join(err, datei.Close())
 }
 
 // Schleife runs until the context ends, working through the queue.
@@ -205,6 +209,7 @@ func (v *Versand) versuchen(ctx context.Context, id string) {
 	lauf.Uebertragen = kopie.Uebertragen
 	lauf.Zustand = kopie.Zustand
 	lauf.Meldung = kopie.Meldung
+	lauf.Geaendert = time.Now() // faellig measures the backoff from here
 	if fehler != nil {
 		lauf.Versuche++
 		lauf.Meldung = fehler.Error()
@@ -242,7 +247,12 @@ func (v *Versand) uebertragen(ctx context.Context, e *tagebuch.Eintrag) error {
 		Versatz int64  `json:"versatz"`
 		Zustand string `json:"zustand"`
 	}
-	if err := v.ruf(ctx, kunde, http.MethodPost, e.Adresse, "/gegen/anmelden", code,
+	// Only this first call has a deadline. The other two take as long as the file is
+	// large: the receiver hashes all of it before it answers the last one. A peer that
+	// vanishes in between is noticed by the TCP keepalive.
+	frist, abbrechen := context.WithTimeout(ctx, anmeldeFrist)
+	defer abbrechen()
+	if err := v.ruf(frist, kunde, http.MethodPost, e.Adresse, "/gegen/anmelden", code,
 		bytes.NewReader(anmeldung), &antwort); err != nil {
 		return err
 	}
@@ -321,8 +331,7 @@ func (v *Versand) ruf(ctx context.Context, kunde *http.Client, art, adresse, weg
 
 // kunde builds a client that accepts exactly the certificate the device announced.
 func (v *Versand) kunde(finger string) *http.Client {
-	return &http.Client{
-		Timeout: 0, // large files must not run into a deadline
+	return &http.Client{ // no timeout: large files must not run into a deadline
 		Transport: &http.Transport{
 			TLSClientConfig: &tls.Config{
 				InsecureSkipVerify: true, // self-signed on purpose, pinned below
@@ -339,8 +348,7 @@ func (v *Versand) kunde(finger string) *http.Client {
 					return nil
 				},
 			},
-			ResponseHeaderTimeout: 30 * time.Second,
-			IdleConnTimeout:       30 * time.Second,
+			IdleConnTimeout: 30 * time.Second,
 		},
 	}
 }

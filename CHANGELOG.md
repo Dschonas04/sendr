@@ -6,6 +6,16 @@ All notable changes to Sendr. The format follows
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-22
+
+### Fixed
+- The growing pause between failed attempts never took effect. A device that was away for
+  more than about 80 seconds used up all 40 attempts; now they stretch over half an hour.
+- Very large files were sent again and again: the receiver needs longer than 30 seconds to
+  check them, and the sender gave up waiting after exactly that.
+- The page showed a changed target folder as active although it only applies after a
+  restart. It now says so and shows the folder in use.
+
 ## [1.3.0] - 2026-11-29
 
 ### Changed
